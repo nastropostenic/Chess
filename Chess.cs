@@ -95,13 +95,18 @@ namespace Chess
                 this._OccupiedSquare = square;
                 square.OccupiedBy = this;
             }
+
+            public void CheckCapturableSquares()
+            {
+                this.CheckCapturableSquares();
+            }
         }
 
         public class Pawn : Piece
         {
             public Pawn(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) {}
 
-            public void CheckCapturableSquares()
+            new public void CheckCapturableSquares()
             {
                 foreach (Square square in Squares)
                 {
@@ -171,13 +176,15 @@ namespace Chess
                 if (!(_CurrentMouseState.LeftButton == ButtonState.Pressed && _PreviousMouseState.LeftButton == ButtonState.Released))
                     continue;
 
-                if (!_SelectedSquare)
+                if (_SelectedSquare == null)
                 {
                     _SelectedSquare = square;
                     continue;
                 }
 
                 _SelectedSquare.OccupiedBy.CheckCapturableSquares();
+
+                _SelectedSquare.OccupiedBy.Capture(square);
             }
 
             base.Update(gameTime);
