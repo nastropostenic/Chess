@@ -21,6 +21,8 @@ namespace Chess
         private Texture2D _background;
         private Texture2D _whitePawn;
         private Texture2D _blackPawn;
+        private Texture2D _whiteBishop;
+        private Texture2D _blackBishop;
         private Texture2D _captureCircle;
 
         const int BackgroundWidth = 640;
@@ -111,7 +113,7 @@ namespace Chess
             {
                 foreach (Square square in Squares)
                 {
-                    if (MoveConditions.Any(check => check(square, this._OccupiedSquare)))
+                    if (MoveConditions.All(check => check(square, this._OccupiedSquare)))
                     {
                         CapturableSquares.Add(square);
                     }
@@ -123,13 +125,23 @@ namespace Chess
         {
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
-                (target, occupied) => target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null,
-                (target, occupied) => Math.Abs(target._Letter - occupied._Letter) == 1 && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy != null && target.OccupiedBy._Colour != occupied.OccupiedBy._Colour
+                (target, occupied) => (target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null)
+                || Math.Abs(target._Letter - occupied._Letter) == 1 && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy != null,
+                (target, occupied) => target.OccupiedBy?._Colour != occupied.OccupiedBy?._Colour
             ];
             public Pawn(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) {}
         }
 
+        public class Bishop : Piece
+        {
+            public override Func<Square, Square, bool>[] MoveConditions =>
+            [
+                (target, occupied) => Math.Abs((int)target._Letter - (int)occupied._Letter) == Math.Abs(target._Number - occupied._Number),
+                (target, occupied) => target.OccupiedBy?._Colour != occupied.OccupiedBy?._Colour
 
+            ];
+            public Bishop(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
+        }
 
         public Chess()
         {
@@ -154,10 +166,20 @@ namespace Chess
 
             foreach (Square square in Squares)
             {
-                if (square._Number == 2)
+                if (square._Number == 1)
+                {
+                    if (square._Letter == 'C' || square._Letter == 'F')
+                        square.OccupiedBy = new Bishop(square, Colours.White);
+                }
+                else if (square._Number == 2)
                     square.OccupiedBy = new Pawn(square, Colours.White);
-                if (square._Number == 7)
+                else if (square._Number == 7)
                     square.OccupiedBy = new Pawn(square, Colours.Black);
+                else if (square._Number == 8)
+                {
+                    if (square._Letter == 'C' || square._Letter == 'F')
+                        square.OccupiedBy = new Bishop(square, Colours.Black);
+                }
             }
 
             base.Initialize();
@@ -170,6 +192,8 @@ namespace Chess
             _background = Content.Load<Texture2D>("background");
             _whitePawn = Content.Load<Texture2D>("wpawn");
             _blackPawn = Content.Load<Texture2D>("bpawn");
+            _whiteBishop = Content.Load<Texture2D>("wbishop");
+            _blackBishop = Content.Load<Texture2D>("bbishop");
             _captureCircle = Content.Load<Texture2D>("circle");
         }
 
@@ -225,6 +249,12 @@ namespace Chess
                             pieceAndColour = _whitePawn;
                         else
                             pieceAndColour = _blackPawn;
+                        break;
+                    case Bishop:
+                        if (piece._Colour == Colours.White)
+                            pieceAndColour = _whiteBishop;
+                        else
+                            pieceAndColour = _blackBishop;
                         break;
                 }
 
