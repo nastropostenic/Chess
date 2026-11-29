@@ -25,6 +25,8 @@ namespace Chess
         private Texture2D _blackBishop;
         private Texture2D _whiteRook;
         private Texture2D _blackRook;
+        private Texture2D _whiteQueen;
+        private Texture2D _blackQueen;
         private Texture2D _captureCircle;
 
         const int BackgroundWidth = 640;
@@ -183,6 +185,20 @@ namespace Chess
             public Rook(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
         }
 
+        public class Queen : Piece
+        {
+            public override Func<Square, Square, bool>[] MoveConditions =>
+            [
+                // move up/down
+                (target, occupied) => (target._Letter == occupied._Letter && target._Number != occupied._Number),
+                // move left/right
+                (target, occupied) => (target._Number == occupied._Number && target._Letter != occupied._Letter),
+                // move diagonal
+                (target, occupied) => Math.Abs((int)target._Letter - (int)occupied._Letter) == Math.Abs(target._Number - occupied._Number),
+            ];
+            public Queen(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
+        }
+
         public Chess()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -214,6 +230,8 @@ namespace Chess
                         square.OccupiedBy = new Rook(square, Colours.White);
                     else if (square._Letter == 'C' || square._Letter == 'F')
                         square.OccupiedBy = new Bishop(square, Colours.White);
+                    else if (square._Letter == 'D')
+                        square.OccupiedBy = new Queen(square, Colours.White);
                 }
                 else if (square._Number == 2)
                     square.OccupiedBy = new Pawn(square, Colours.White);
@@ -225,6 +243,8 @@ namespace Chess
                         square.OccupiedBy = new Rook(square, Colours.Black);
                     else if (square._Letter == 'C' || square._Letter == 'F')
                         square.OccupiedBy = new Bishop(square, Colours.Black);
+                    else if (square._Letter == 'D')
+                        square.OccupiedBy = new Queen(square, Colours.Black);
                 }
             }
 
@@ -242,6 +262,8 @@ namespace Chess
             _blackBishop = Content.Load<Texture2D>("bbishop");
             _whiteRook = Content.Load<Texture2D>("wrook");
             _blackRook = Content.Load<Texture2D>("brook");
+            _whiteQueen = Content.Load<Texture2D>("wqueen");
+            _blackQueen = Content.Load<Texture2D>("bqueen");
             _captureCircle = Content.Load<Texture2D>("circle");
         }
 
@@ -319,6 +341,12 @@ namespace Chess
                             pieceAndColour = _whiteRook;
                         else
                             pieceAndColour = _blackRook;
+                        break;
+                    case Queen:
+                        if (piece._Colour == Colours.White)
+                            pieceAndColour = _whiteQueen;
+                        else
+                            pieceAndColour = _blackQueen;
                         break;
                 }
 
