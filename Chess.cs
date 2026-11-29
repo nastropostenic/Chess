@@ -104,8 +104,8 @@ namespace Chess
                 }
 
                 CapturableSquares.Clear();
-                this._OccupiedSquare.OccupiedBy = null;
-                this._OccupiedSquare = square;
+                _OccupiedSquare.OccupiedBy = null;
+                _OccupiedSquare = square;
                 square.OccupiedBy = this;
             }
 
@@ -113,7 +113,7 @@ namespace Chess
             {
                 foreach (Square square in Squares)
                 {
-                    if (MoveConditions.All(check => check(square, this._OccupiedSquare)))
+                    if (MoveConditions.All(check => check(square, _OccupiedSquare)) && square.OccupiedBy?._Colour != _OccupiedSquare.OccupiedBy?._Colour)
                     {
                         CapturableSquares.Add(square);
                     }
@@ -125,9 +125,10 @@ namespace Chess
         {
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
+                // move forward
                 (target, occupied) => (target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null)
+                // capture diagonal
                 || Math.Abs(target._Letter - occupied._Letter) == 1 && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy != null,
-                (target, occupied) => target.OccupiedBy?._Colour != occupied.OccupiedBy?._Colour
             ];
             public Pawn(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) {}
         }
@@ -136,9 +137,8 @@ namespace Chess
         {
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
+                // move diagonal
                 (target, occupied) => Math.Abs((int)target._Letter - (int)occupied._Letter) == Math.Abs(target._Number - occupied._Number),
-                (target, occupied) => target.OccupiedBy?._Colour != occupied.OccupiedBy?._Colour
-
             ];
             public Bishop(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
         }
@@ -156,6 +156,7 @@ namespace Chess
             _graphics.PreferredBackBufferHeight = BackgroundHeight;
             _graphics.ApplyChanges();
 
+            // set up squres n algebraic notation
             for (int i = 0; i < 64; i++)
             {
                 char letter = (char)(i / 8 + 65);
@@ -164,6 +165,7 @@ namespace Chess
                 Squares.Add(notation);
             }
 
+            // set up pieces
             foreach (Square square in Squares)
             {
                 if (square._Number == 1)
@@ -205,9 +207,11 @@ namespace Chess
             _PreviousMouseState = _CurrentMouseState;
             _CurrentMouseState = Mouse.GetState();
 
+            // check capturable squares of selected piece? every frame
             if (_SelectedSquare != null && _SelectedSquare.OccupiedBy != null)
                 _SelectedSquare.OccupiedBy.CheckCapturableSquares();
 
+            // select piece
             foreach (Square square in Squares)
             {
                 if (!(new Rectangle(Convert.ToInt32(square._Position.X), Convert.ToInt32(square._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8).Contains(_CurrentMouseState.Position)))
@@ -265,6 +269,7 @@ namespace Chess
                 );
             }
 
+            // draw capture dots
             if (_SelectedSquare != null &&  _SelectedSquare.OccupiedBy != null)
             {
                 foreach (Square capturableSquare in _SelectedSquare.OccupiedBy.CapturableSquares)
