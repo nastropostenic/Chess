@@ -5,8 +5,12 @@ using SharpDX.DirectWrite;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks.Sources;
+using static Chess.Chess;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Chess
 {
@@ -17,6 +21,7 @@ namespace Chess
         private Texture2D _background;
         private Texture2D _whitePawn;
         private Texture2D _blackPawn;
+        private Texture2D _captureCircle;
 
         const int BackgroundWidth = 640;
         const int BackgroundHeight = 640;
@@ -69,6 +74,8 @@ namespace Chess
 
             public List<Square> CapturableSquares = new List<Square>();
 
+            public abstract Func<Square, Square, bool>[] MoveConditions { get; }
+
             public Piece(Square occupiedSquare, Colours colour)
             {
                 OnBoardPieces.Add(this);
@@ -80,8 +87,10 @@ namespace Chess
             {
                 bool canCapture = false;
                 foreach (Square capturableSquare in CapturableSquares)
+                {
                     if (capturableSquare.Equals(square))
                         canCapture = true;
+                }
 
                 if (!canCapture)
                     return;
@@ -92,33 +101,35 @@ namespace Chess
                     CapturedPieces.Add(square.OccupiedBy);
                 }
 
+                CapturableSquares.Clear();
+                this._OccupiedSquare.OccupiedBy = null;
                 this._OccupiedSquare = square;
                 square.OccupiedBy = this;
             }
 
             public void CheckCapturableSquares()
             {
-                this.CheckCapturableSquares();
+                foreach (Square square in Squares)
+                {
+                    if (MoveConditions.Any(check => check(square, this._OccupiedSquare)))
+                    {
+                        CapturableSquares.Add(square);
+                    }
+                }
             }
         }
 
         public class Pawn : Piece
         {
+            public override Func<Square, Square, bool>[] MoveConditions =>
+            [
+                (target, occupied) => target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null,
+                (target, occupied) => Math.Abs(target._Letter - occupied._Letter) == 1 && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy != null && target.OccupiedBy._Colour != occupied.OccupiedBy._Colour
+            ];
             public Pawn(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) {}
-
-            new public void CheckCapturableSquares()
-            {
-                foreach (Square square in Squares)
-                {
-                    if ((square._Letter == _OccupiedSquare._Letter && square._Number == _OccupiedSquare._Number + (int)_Colour && square.OccupiedBy == null) // move forward
-                       ||
-                       Math.Abs(square._Letter - _OccupiedSquare._Letter) == 1 && square._Number == _OccupiedSquare._Number + (int)_Colour && square.OccupiedBy != null) // move diagonal
-                    {
-                        this.CapturableSquares.Add(square);
-                    }
-                }
-            }
         }
+
+
 
         public Chess()
         {
@@ -144,9 +155,9 @@ namespace Chess
             foreach (Square square in Squares)
             {
                 if (square._Number == 2)
-                {
                     square.OccupiedBy = new Pawn(square, Colours.White);
-                }
+                if (square._Number == 7)
+                    square.OccupiedBy = new Pawn(square, Colours.Black);
             }
 
             base.Initialize();
@@ -159,6 +170,7 @@ namespace Chess
             _background = Content.Load<Texture2D>("background");
             _whitePawn = Content.Load<Texture2D>("wpawn");
             _blackPawn = Content.Load<Texture2D>("bpawn");
+            _captureCircle = Content.Load<Texture2D>("circle");
         }
 
         protected override void Update(GameTime gameTime)
@@ -169,6 +181,9 @@ namespace Chess
             _PreviousMouseState = _CurrentMouseState;
             _CurrentMouseState = Mouse.GetState();
 
+            if (_SelectedSquare != null && _SelectedSquare.OccupiedBy != null)
+                _SelectedSquare.OccupiedBy.CheckCapturableSquares();
+
             foreach (Square square in Squares)
             {
                 if (!(new Rectangle(Convert.ToInt32(square._Position.X), Convert.ToInt32(square._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8).Contains(_CurrentMouseState.Position)))
@@ -176,15 +191,13 @@ namespace Chess
                 if (!(_CurrentMouseState.LeftButton == ButtonState.Pressed && _PreviousMouseState.LeftButton == ButtonState.Released))
                     continue;
 
-                if (_SelectedSquare == null)
+                if (_SelectedSquare == null || _SelectedSquare.OccupiedBy == null)
                 {
                     _SelectedSquare = square;
                     continue;
                 }
-
-                _SelectedSquare.OccupiedBy.CheckCapturableSquares();
-
                 _SelectedSquare.OccupiedBy.Capture(square);
+                _SelectedSquare = null;
             }
 
             base.Update(gameTime);
@@ -202,13 +215,33 @@ namespace Chess
                 Color.White
             );
 
-            foreach (Square square in Squares)
+            foreach (Piece piece in OnBoardPieces)
             {
-                if (square.OccupiedBy != null)
+                Texture2D pieceAndColour = _whitePawn;
+                switch(piece)
+                {
+                    case Pawn:
+                        if (piece._Colour == Colours.White)
+                            pieceAndColour = _whitePawn;
+                        else
+                            pieceAndColour = _blackPawn;
+                        break;
+                }
+
+                _spriteBatch.Draw(
+                    pieceAndColour,
+                    new Rectangle(Convert.ToInt32(piece._OccupiedSquare._Position.X), Convert.ToInt32(piece._OccupiedSquare._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8),
+                    Color.White
+                );
+            }
+
+            if (_SelectedSquare != null &&  _SelectedSquare.OccupiedBy != null)
+            {
+                foreach (Square capturableSquare in _SelectedSquare.OccupiedBy.CapturableSquares)
                 {
                     _spriteBatch.Draw(
-                        _whitePawn,
-                        new Rectangle(Convert.ToInt32(square._Position.X), Convert.ToInt32(square._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8),
+                        _captureCircle,
+                        new Rectangle(Convert.ToInt32(capturableSquare._Position.X), Convert.ToInt32(capturableSquare._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8),
                         Color.White
                     );
                 }
