@@ -39,6 +39,7 @@ namespace Chess
         */
 
         public static List<Square> Squares = new List<Square>();
+        public static List<Square> OccupiedSquares = new List<Square>();
 
         public static List<Piece> OnBoardPieces = new List<Piece>();
         public static List<Piece> CapturedPieces = new List<Piece>();
@@ -113,11 +114,36 @@ namespace Chess
             {
                 foreach (Square square in Squares)
                 {
-                    if (MoveConditions.All(check => check(square, _OccupiedSquare)) && square.OccupiedBy?._Colour != _OccupiedSquare.OccupiedBy?._Colour)
-                    {
+                    if (MoveConditions.Any(check => check(square, _OccupiedSquare)) && square.OccupiedBy?._Colour != _OccupiedSquare.OccupiedBy?._Colour)
                         CapturableSquares.Add(square);
+                }
+
+                // prevent from jumping over other pieces
+                foreach (Square occupiedSquare in OccupiedSquares)
+                {
+                    if (occupiedSquare == _OccupiedSquare)
+                        continue;
+
+                    int letterDifference = (int)occupiedSquare._Letter - (int)_OccupiedSquare._Letter;
+                    int numberDifference = occupiedSquare._Number - _OccupiedSquare._Number;
+
+                    bool isStraight = (letterDifference == 0 || numberDifference == 0);
+                    bool isDiagonal = (Math.Abs(letterDifference) == Math.Abs(numberDifference));
+                    if (!isStraight && !isDiagonal)
+                        continue;
+
+                    int letterDirection = Math.Sign(letterDifference);
+                    int numberDirection = Math.Sign(numberDifference);
+
+                    for (int i = 1; i < 8; i++)
+                    {
+                        int targetLetter = (int)occupiedSquare._Letter + (letterDirection * i);
+                        int targetNumber = occupiedSquare._Number + (numberDirection * i);
+
+                        CapturableSquares.RemoveAll(square => (int)square._Letter == targetLetter && square._Number == targetNumber);
                     }
                 }
+
             }
         }
 
@@ -126,9 +152,9 @@ namespace Chess
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
                 // move forward
-                (target, occupied) => (target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null)
+                (target, occupied) => (target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null),
                 // capture diagonal
-                || Math.Abs(target._Letter - occupied._Letter) == 1 && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy != null,
+                (target, occupied) => Math.Abs(target._Letter - occupied._Letter) == 1 && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy != null,
             ];
             public Pawn(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) {}
         }
@@ -206,6 +232,14 @@ namespace Chess
 
             _PreviousMouseState = _CurrentMouseState;
             _CurrentMouseState = Mouse.GetState();
+
+            foreach (Square square in Squares)
+            {
+                if (square.OccupiedBy != null && !OccupiedSquares.Contains(square))
+                    OccupiedSquares.Add(square);
+                else if (square.OccupiedBy == null && OccupiedSquares.Contains(square))
+                    OccupiedSquares.Remove(square);
+            }
 
             // check capturable squares of selected piece? every frame
             if (_SelectedSquare != null && _SelectedSquare.OccupiedBy != null)
