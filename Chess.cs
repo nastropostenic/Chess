@@ -176,7 +176,7 @@ namespace Chess
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
                 // move diagonal
-                (target, occupied) => Math.Abs((int)target._Letter - (int)occupied._Letter) == Math.Abs(target._Number - occupied._Number),
+                (target, occupied) => Math.Abs(target._Letter - occupied._Letter) == Math.Abs(target._Number - occupied._Number),
             ];
             public Bishop(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
         }
@@ -218,7 +218,7 @@ namespace Chess
                 // move left/right
                 (target, occupied) => (target._Number == occupied._Number && target._Letter != occupied._Letter),
                 // move diagonal
-                (target, occupied) => Math.Abs((int)target._Letter - (int)occupied._Letter) == Math.Abs(target._Number - occupied._Number),
+                (target, occupied) => Math.Abs(target._Letter - occupied._Letter) == Math.Abs(target._Number - occupied._Number),
             ];
             public Queen(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
         }
@@ -251,7 +251,7 @@ namespace Chess
             for (int i = 0; i < 64; i++)
             {
                 char letter = (char)(i / 8 + 65);
-                int number = (i % 8 + 1);
+                int number = i % 8 + 1;
                 Square notation = new Square(letter, number);
                 Squares.Add(notation);
             }
@@ -283,17 +283,13 @@ namespace Chess
             foreach (Square square in Squares)
             {
                 if (square._Number == 1)
-                {
                     SetUpBackRank(square, Colours.White);
-                }
                 else if (square._Number == 2)
                     square.OccupiedBy = new Pawn(square, Colours.White);
                 else if (square._Number == 7)
                     square.OccupiedBy = new Pawn(square, Colours.Black);
                 else if (square._Number == 8)
-                {
                     SetUpBackRank(square, Colours.Black);
-                }
             }
 
             base.Initialize();
