@@ -30,6 +30,8 @@ namespace Chess
         private Texture2D _blackRook;
         private Texture2D _whiteQueen;
         private Texture2D _blackQueen;
+        private Texture2D _whiteKing;
+        private Texture2D _blackKing;
         private Texture2D _captureCircle;
 
         const int BackgroundWidth = 640;
@@ -155,7 +157,7 @@ namespace Chess
 
         public class Pawn : Piece
         {
-            public int value = 1;
+            public int Value = 1;
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
@@ -169,7 +171,7 @@ namespace Chess
 
         public class Bishop : Piece
         {
-            public int value = 3;
+            public int Value = 3;
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
@@ -181,7 +183,7 @@ namespace Chess
 
         public class Knight : Piece
         {
-            public int value = 3;
+            public int Value = 3;
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
@@ -193,7 +195,7 @@ namespace Chess
 
         public class Rook : Piece
         {
-            public int value = 5;
+            public int Value = 5;
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
@@ -207,7 +209,7 @@ namespace Chess
 
         public class Queen : Piece
         {
-            public int value = 9;
+            public int Value = 9;
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
@@ -219,6 +221,17 @@ namespace Chess
                 (target, occupied) => Math.Abs((int)target._Letter - (int)occupied._Letter) == Math.Abs(target._Number - occupied._Number),
             ];
             public Queen(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
+        }
+
+        public class King : Piece
+        {
+            public bool InCheck = false;
+            public override Func<Square, Square, bool>[] MoveConditions =>
+            [
+                (target, occupied) => (target._Letter == occupied._Letter || Math.Abs(target._Letter - occupied._Letter) == 1)
+                && (target._Number == occupied._Number || Math.Abs(target._Number - occupied._Number) == 1)
+            ];
+            public King(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
         }
 
         public Chess()
@@ -261,6 +274,9 @@ namespace Chess
                     case 'D':
                         square.OccupiedBy = new Queen(square, colour);
                         break;
+                    case 'E':
+                        square.OccupiedBy = new King(square, colour);
+                        break;
                 }
             }
 
@@ -298,6 +314,8 @@ namespace Chess
             _blackRook = Content.Load<Texture2D>("brook");
             _whiteQueen = Content.Load<Texture2D>("wqueen");
             _blackQueen = Content.Load<Texture2D>("bqueen");
+            _whiteKing = Content.Load<Texture2D>("wking");
+            _blackKing = Content.Load<Texture2D>("bking");
             _captureCircle = Content.Load<Texture2D>("circle");
         }
 
@@ -387,6 +405,12 @@ namespace Chess
                             pieceAndColour = _whiteQueen;
                         else
                             pieceAndColour = _blackQueen;
+                        break;
+                    case King:
+                        if (piece._Colour == Colours.White)
+                            pieceAndColour = _whiteKing;
+                        else
+                            pieceAndColour = _blackKing;
                         break;
                 }
 
