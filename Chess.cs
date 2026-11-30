@@ -5,6 +5,7 @@ using SharpDX.DirectWrite;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing.Text;
 using System.Linq;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text.RegularExpressions;
@@ -23,6 +24,8 @@ namespace Chess
         private Texture2D _blackPawn;
         private Texture2D _whiteBishop;
         private Texture2D _blackBishop;
+        private Texture2D _whiteKnight;
+        private Texture2D _blackKnight;
         private Texture2D _whiteRook;
         private Texture2D _blackRook;
         private Texture2D _whiteQueen;
@@ -51,7 +54,6 @@ namespace Chess
         private MouseState _CurrentMouseState;
         private MouseState _PreviousMouseState;
         private Square _SelectedSquare;
-
 
         public enum Colours
         {
@@ -153,6 +155,8 @@ namespace Chess
 
         public class Pawn : Piece
         {
+            public int value = 1;
+
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
                 // move forward
@@ -165,6 +169,8 @@ namespace Chess
 
         public class Bishop : Piece
         {
+            public int value = 3;
+
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
                 // move diagonal
@@ -173,8 +179,22 @@ namespace Chess
             public Bishop(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
         }
 
+        public class Knight : Piece
+        {
+            public int value = 3;
+
+            public override Func<Square, Square, bool>[] MoveConditions =>
+            [
+                // L shape
+                (target, occupied) => Math.Abs((target._Letter - occupied._Letter) * (target._Number - occupied._Number)) == 2
+            ];
+            public Knight(Square occupiedSquare, Colours colour) : base(occupiedSquare, colour) { }
+        }
+
         public class Rook : Piece
         {
+            public int value = 5;
+
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
                 // move up/down
@@ -187,6 +207,8 @@ namespace Chess
 
         public class Queen : Piece
         {
+            public int value = 9;
+
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
                 // move up/down
@@ -222,16 +244,31 @@ namespace Chess
             }
 
             // set up pieces
+
+            static void SetUpBackRank(Square square, Colours colour)
+            {
+                switch(square._Letter)
+                {
+                    case 'A' or 'H':
+                        square.OccupiedBy = new Rook(square, colour);
+                        break;
+                    case 'B' or 'G':
+                        square.OccupiedBy = new Knight(square, colour);
+                        break;
+                    case 'C' or 'F':
+                        square.OccupiedBy = new Bishop(square, colour);
+                        break;
+                    case 'D':
+                        square.OccupiedBy = new Queen(square, colour);
+                        break;
+                }
+            }
+
             foreach (Square square in Squares)
             {
                 if (square._Number == 1)
                 {
-                    if (square._Letter == 'A' || square._Letter == 'H')
-                        square.OccupiedBy = new Rook(square, Colours.White);
-                    else if (square._Letter == 'C' || square._Letter == 'F')
-                        square.OccupiedBy = new Bishop(square, Colours.White);
-                    else if (square._Letter == 'D')
-                        square.OccupiedBy = new Queen(square, Colours.White);
+                    SetUpBackRank(square, Colours.White);
                 }
                 else if (square._Number == 2)
                     square.OccupiedBy = new Pawn(square, Colours.White);
@@ -239,12 +276,7 @@ namespace Chess
                     square.OccupiedBy = new Pawn(square, Colours.Black);
                 else if (square._Number == 8)
                 {
-                    if (square._Letter == 'A' || square._Letter == 'H')
-                        square.OccupiedBy = new Rook(square, Colours.Black);
-                    else if (square._Letter == 'C' || square._Letter == 'F')
-                        square.OccupiedBy = new Bishop(square, Colours.Black);
-                    else if (square._Letter == 'D')
-                        square.OccupiedBy = new Queen(square, Colours.Black);
+                    SetUpBackRank(square, Colours.Black);
                 }
             }
 
@@ -260,6 +292,8 @@ namespace Chess
             _blackPawn = Content.Load<Texture2D>("bpawn");
             _whiteBishop = Content.Load<Texture2D>("wbishop");
             _blackBishop = Content.Load<Texture2D>("bbishop");
+            _whiteKnight = Content.Load<Texture2D>("wknight");
+            _blackKnight = Content.Load<Texture2D>("bknight");
             _whiteRook = Content.Load<Texture2D>("wrook");
             _blackRook = Content.Load<Texture2D>("brook");
             _whiteQueen = Content.Load<Texture2D>("wqueen");
@@ -335,6 +369,12 @@ namespace Chess
                             pieceAndColour = _whiteBishop;
                         else
                             pieceAndColour = _blackBishop;
+                        break;
+                    case Knight:
+                        if (piece._Colour == Colours.White)
+                            pieceAndColour = _whiteKnight;
+                        else
+                            pieceAndColour = _blackKnight;
                         break;
                     case Rook:
                         if (piece._Colour == Colours.White)
