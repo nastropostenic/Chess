@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using SharpDX.DirectWrite;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing.Text;
 using System.Linq;
@@ -37,21 +38,40 @@ namespace Chess
         const int BackgroundWidth = 640;
         const int BackgroundHeight = 640;
 
-        /*
-        Pawn - num+1 or if occupied letter+-1, num +1
-        Bishop - letter & num +-
-        Knight - 
-        Rook - letter +- | num +-
-        Queen - letter & num +- | letter+- | num +-
-        King - 
-
-        */
-
         public static List<Square> Squares = new List<Square>();
         public static List<Square> OccupiedSquares = new List<Square>();
 
         public static List<Piece> OnBoardPieces = new List<Piece>();
         public static List<Piece> CapturedPieces = new List<Piece>();
+        public static List<string> MoveHistory = new List<string>();
+
+        public static void AddToMoveHistory(Piece piece, Square square, bool capture = false)
+        {
+            string pieceName = "";
+            string takes = "";
+            if (capture)
+                takes = "x";
+            switch (piece)
+            {
+                case Bishop:
+                    pieceName = "B";
+                    break;
+                case Knight:
+                    pieceName = "N";
+                    break;
+                case Rook:
+                    pieceName = "R";
+                    break;
+                case Queen:
+                    pieceName = "Q";
+                    break;
+                case King:
+                    pieceName = "K";
+                    break;
+            }
+            MoveHistory.Add($"{piece._Colour} {pieceName}{takes}{square._Letter}{square._Number}");
+            Debug.WriteLine($"{piece._Colour} {pieceName}{takes}{square._Letter}{square._Number}");
+        }
 
         private MouseState _CurrentMouseState;
         private MouseState _PreviousMouseState;
@@ -82,8 +102,9 @@ namespace Chess
         {
             public Square _OccupiedSquare;
             public Colours _Colour;
+            public bool HasMoved = false;
 
-            public List<Square> CapturableSquares = new List<Square>();
+            public List<Square> MoveableSquares = new List<Square>();
 
             public abstract Func<Square, Square, bool>[] MoveConditions { get; }
 
@@ -94,36 +115,44 @@ namespace Chess
                 _Colour = colour;
             }
 
-            public void Capture(Square square)
+            public void Move(Square square)
             {
-                bool canCapture = false;
-                foreach (Square capturableSquare in CapturableSquares)
+                bool canMove = false;
+                foreach (Square capturableSquare in MoveableSquares)
                 {
                     if (capturableSquare.Equals(square))
-                        canCapture = true;
+                        canMove = true;
                 }
 
-                if (!canCapture)
+                if (!canMove)
                     return;
+
+                bool captured = false;
 
                 if (square.OccupiedBy != null)
                 {
                     OnBoardPieces.Remove(square.OccupiedBy);
                     CapturedPieces.Add(square.OccupiedBy);
+                    captured = true;
                 }
 
-                CapturableSquares.Clear();
+                MoveableSquares.Clear();
                 _OccupiedSquare.OccupiedBy = null;
                 _OccupiedSquare = square;
                 square.OccupiedBy = this;
+
+                AddToMoveHistory(this, square, captured);
+
+                if (!this.HasMoved)
+                    this.HasMoved = true;
             }
 
-            public void CheckCapturableSquares()
+            public void CheckMoveableSquares()
             {
                 foreach (Square square in Squares)
                 {
                     if (MoveConditions.Any(check => check(square, _OccupiedSquare)) && square.OccupiedBy?._Colour != _OccupiedSquare.OccupiedBy?._Colour)
-                        CapturableSquares.Add(square);
+                        MoveableSquares.Add(square);
                 }
 
                 // prevent from jumping over other pieces
@@ -148,7 +177,7 @@ namespace Chess
                         int targetLetter = (int)occupiedSquare._Letter + (letterDirection * i);
                         int targetNumber = occupiedSquare._Number + (numberDirection * i);
 
-                        CapturableSquares.RemoveAll(square => (int)square._Letter == targetLetter && square._Number == targetNumber);
+                        MoveableSquares.RemoveAll(square => (int)square._Letter == targetLetter && square._Number == targetNumber);
                     }
                 }
 
@@ -161,6 +190,8 @@ namespace Chess
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [
+                // move forward 2 spaces
+                (target, occupied) => (target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour * 2 && target.OccupiedBy == null && this.HasMoved == false),
                 // move forward
                 (target, occupied) => (target._Letter == occupied._Letter && target._Number == occupied._Number + (int)occupied.OccupiedBy._Colour && target.OccupiedBy == null),
                 // capture diagonal
@@ -333,7 +364,7 @@ namespace Chess
 
             // check capturable squares of selected piece? every frame
             if (_SelectedSquare != null && _SelectedSquare.OccupiedBy != null)
-                _SelectedSquare.OccupiedBy.CheckCapturableSquares();
+                _SelectedSquare.OccupiedBy.CheckMoveableSquares();
 
             // select piece
             foreach (Square square in Squares)
@@ -348,7 +379,7 @@ namespace Chess
                     _SelectedSquare = square;
                     continue;
                 }
-                _SelectedSquare.OccupiedBy.Capture(square);
+                _SelectedSquare.OccupiedBy.Move(square);
                 _SelectedSquare = null;
             }
 
@@ -420,7 +451,7 @@ namespace Chess
             // draw capture dots
             if (_SelectedSquare != null &&  _SelectedSquare.OccupiedBy != null)
             {
-                foreach (Square capturableSquare in _SelectedSquare.OccupiedBy.CapturableSquares)
+                foreach (Square capturableSquare in _SelectedSquare.OccupiedBy.MoveableSquares)
                 {
                     _spriteBatch.Draw(
                         _captureCircle,
