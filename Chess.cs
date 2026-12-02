@@ -38,6 +38,8 @@ namespace Chess
         const int BackgroundWidth = 640;
         const int BackgroundHeight = 640;
 
+        public static List<Player> CurrentPlayers = new List<Player>();
+
         public static List<Square> Squares = new List<Square>();
         public static List<Square> OccupiedSquares = new List<Square>();
 
@@ -98,10 +100,24 @@ namespace Chess
             }
         }
 
+        public class Player
+        {
+            public King King;
+            public Colours _Colour;
+            public List<Piece> Pieces = new List<Piece>();
+
+            public Player(Colours colour)
+            {
+                _Colour = colour;
+            }
+        }
+
         public abstract class Piece
         {
             public Square _OccupiedSquare;
             public Colours _Colour;
+            public Player player;
+
             public bool HasMoved = false;
 
             public List<Square> MoveableSquares = new List<Square>();
@@ -113,6 +129,15 @@ namespace Chess
                 OnBoardPieces.Add(this);
                 _OccupiedSquare = occupiedSquare;
                 _Colour = colour;
+
+                foreach (Player piecePlayer in CurrentPlayers)
+                {
+                    if (piecePlayer._Colour == colour)
+                    {
+                        Piece.player = piecePlayer;
+                        piecePlayer.Pieces.Add(this);
+                    }
+                }
             }
 
             public void Move(Square square)
@@ -308,6 +333,12 @@ namespace Chess
                     case 'E':
                         square.OccupiedBy = new King(square, colour);
                         break;
+                }
+                foreach (Player player in CurrentPlayers)
+                {
+                    if (player._Colour != colour)
+                        continue;
+
                 }
             }
 
