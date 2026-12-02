@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Drawing.Imaging.Effects;
 using System.Drawing.Text;
 using System.Linq;
 using System.Runtime.InteropServices.Marshalling;
@@ -46,6 +47,9 @@ namespace Chess
         public static List<Piece> OnBoardPieces = new List<Piece>();
         public static List<Piece> CapturedPieces = new List<Piece>();
         public static List<string> MoveHistory = new List<string>();
+
+        public static Player White = new Player(Colours.White);
+        public static Player Black = new Player(Colours.Black);
 
         public static void AddToMoveHistory(Piece piece, Square square, bool capture = false)
         {
@@ -104,11 +108,14 @@ namespace Chess
         {
             public King King;
             public Colours _Colour;
+            public bool turn = false;
             public List<Piece> Pieces = new List<Piece>();
 
             public Player(Colours colour)
             {
                 _Colour = colour;
+                if (_Colour == Colours.White)
+                    turn = true;
             }
         }
 
@@ -130,18 +137,16 @@ namespace Chess
                 _OccupiedSquare = occupiedSquare;
                 _Colour = colour;
 
-                foreach (Player piecePlayer in CurrentPlayers)
-                {
-                    if (piecePlayer._Colour == colour)
-                    {
-                        Piece.player = piecePlayer;
-                        piecePlayer.Pieces.Add(this);
-                    }
-                }
+                if (colour == Colours.White)
+                    player = White;
+                else
+                    player = Black;
             }
 
             public void Move(Square square)
             {
+                if (!this.player.turn)
+                    return;
                 bool canMove = false;
                 foreach (Square capturableSquare in MoveableSquares)
                 {
@@ -167,6 +172,9 @@ namespace Chess
                 square.OccupiedBy = this;
 
                 AddToMoveHistory(this, square, captured);
+
+                foreach (Player currentPlayer in CurrentPlayers)
+                    currentPlayer.turn = !currentPlayer.turn;
 
                 if (!this.HasMoved)
                     this.HasMoved = true;
@@ -302,6 +310,9 @@ namespace Chess
             _graphics.PreferredBackBufferWidth = BackgroundWidth;
             _graphics.PreferredBackBufferHeight = BackgroundHeight;
             _graphics.ApplyChanges();
+
+            CurrentPlayers.Add(White);
+            CurrentPlayers.Add(Black);
 
             // set up squres n algebraic notation
             for (int i = 0; i < 64; i++)
