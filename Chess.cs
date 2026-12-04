@@ -127,7 +127,7 @@ namespace Chess
             public Colours _Colour;
             public Player player;
 
-            public King King => player.King;
+            public King King;
 
             public bool HasMoved = false;
 
@@ -150,10 +150,6 @@ namespace Chess
                 {
                     Black.Pieces.Add(this);
                     player = Black;
-                }
-                if (this is King king)
-                {
-                    player.King = king;
                 }
             }
 
@@ -204,6 +200,7 @@ namespace Chess
             public (List<Square> MoveSquares, bool Check) CheckMoveableSquares()
             {
                 List<Square> MoveSquares = MoveableSquares;
+                List<Square> CheckSquares = new List<Square>();
                 bool Check = false;
                 foreach (Square square in Squares)
                 {
@@ -215,17 +212,20 @@ namespace Chess
                         {
                             if (piece._Colour == king._Colour)
                                 continue;
-                            foreach (Square capturableSquare in piece.MoveableSquares)
-                                MoveSquares.Remove(capturableSquare);
+                            foreach (Square capturableSquare in MoveSquares)
+                                CheckSquares.Add(capturableSquare);
                         }
                     }
                 }
+
+                foreach (Square square in CheckSquares)
+                    MoveSquares.Remove(square);
 
                 foreach (Player currentPlayer in CurrentPlayers)
                 {
                     if (this.player == currentPlayer)
                         continue;
-                    foreach (Square square in MoveableSquares)
+                    foreach (Square square in MoveSquares)
                     {
                         if (square == currentPlayer.King._OccupiedSquare)
                         {
@@ -389,7 +389,13 @@ namespace Chess
                         square.OccupiedBy = new Queen(square, colour);
                         break;
                     case 'E':
-                        square.OccupiedBy = new King(square, colour);
+                        King king = new King(square, colour);
+                        square.OccupiedBy = king;
+                        foreach (Player player in CurrentPlayers)
+                        {
+                            if (player._Colour == king._Colour)
+                                player.King = king;
+                        }
                         break;
                 }
             }
@@ -410,6 +416,9 @@ namespace Chess
             {
                 var (moveableSquares, check) = piece.CheckMoveableSquares();
                 piece.MoveableSquares = moveableSquares;
+                foreach (Player player in CurrentPlayers)
+                    if (player._Colour == piece._Colour)
+                        piece.King = player.King;
             }
 
             MoveMade += (sender, e) =>
@@ -420,6 +429,7 @@ namespace Chess
                 }
                 foreach (Piece piece in OnBoardPieces)
                 {
+                    piece.HasMoved = true;
                     var (moveableSquares, check) = piece.CheckMoveableSquares();
                     foreach (Player player in CurrentPlayers)
                     {
@@ -432,27 +442,28 @@ namespace Chess
                     }
                     piece.MoveableSquares = moveableSquares;
                 }
-                if (White.King.InCheck)
+                foreach (Player player in CurrentPlayers)
                 {
+                    if (!player.King.InCheck)
+                        continue;
+
                     foreach (Piece piece in OnBoardPieces)
                     {
-                        if (piece._Colour == Colours.Black)
+                        if (piece._Colour == player._Colour)
                             continue;
                         Debug.WriteLine("x");
                         List<Square> RemoveSquares = new List<Square>();
-                        foreach (Square square in piece.MoveableSquares.ToList())
-                        {
-                            Piece currentOccupied = square.OccupiedBy;
-                            square.OccupiedBy = piece;
+                        //foreach (Square square in piece.MoveableSquares)
+                        //{
+                        //    Piece currentOccupied = square.OccupiedBy;
+                        //    square.OccupiedBy = piece;
 
-                            var (moveableSquares, check) = piece.CheckMoveableSquares();
-                            if (check)
-                            {
-                                piece.MoveableSquares.Remove(square);
-                            }
-
-                            square.OccupiedBy = currentOccupied;
-                        }
+                        //    var (moveableSquares, check) = piece.CheckMoveableSquares();
+                        //    if (check)
+                        //        RemoveSquares.Add(square);
+                        //}
+                        //foreach (Square square in RemoveSquares)
+                        //    piece.MoveableSquares.Remove(square);
                     }
                 }
             };
