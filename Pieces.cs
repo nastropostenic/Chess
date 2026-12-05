@@ -46,16 +46,16 @@ namespace Chess
             public void Move(Square square)
             {
                 if (!this.player.turn)
-                    return;
+                    { return; }
                 bool canMove = false;
                 foreach (Square capturableSquare in MoveableSquares)
                 {
                     if (capturableSquare.Equals(square))
-                        canMove = true;
+                        { canMove = true; }
                 }
 
                 if (!canMove)
-                    return;
+                    { return; }
 
                 bool captured = false;
 
@@ -72,9 +72,9 @@ namespace Chess
                 square.OccupiedBy = this;
 
                 if (square.OccupiedBy != null && !OccupiedSquares.Contains(square))
-                    OccupiedSquares.Add(square);
+                    { OccupiedSquares.Add(square); }
                 else if (square.OccupiedBy == null && OccupiedSquares.Contains(square))
-                    OccupiedSquares.Remove(square);
+                    { OccupiedSquares.Remove(square); }
 
                 OnMoveMade();
 
@@ -86,10 +86,10 @@ namespace Chess
                 AddToMoveHistory(this, square, captured);
 
                 foreach (Player currentPlayer in CurrentPlayers)
-                    currentPlayer.turn = !currentPlayer.turn;
+                    { currentPlayer.turn = !currentPlayer.turn; }
 
                 if (!this.HasMoved)
-                    this.HasMoved = true;
+                    { this.HasMoved = true; }
             }
 
             public (List<Square> MoveSquares, bool Check) CheckMoveableSquares()
@@ -100,14 +100,14 @@ namespace Chess
                 foreach (Square square in Squares)
                 {
                     if (MoveConditions.Any(check => check(square, _OccupiedSquare)) && square.OccupiedBy?._Colour != _OccupiedSquare.OccupiedBy?._Colour)
-                        MoveSquares.Add(square);
+                        { MoveSquares.Add(square); }
                 }
 
                 // prevent from jumping over other pieces
                 foreach (Square occupiedSquare in Squares)
                 {
                     if (occupiedSquare.OccupiedBy == null || occupiedSquare == _OccupiedSquare)
-                        continue;
+                        { continue; }
 
                     int letterDifference = (int)occupiedSquare._Letter - (int)_OccupiedSquare._Letter;
                     int numberDifference = occupiedSquare._Number - _OccupiedSquare._Number;
@@ -115,7 +115,7 @@ namespace Chess
                     bool isStraight = (letterDifference == 0 || numberDifference == 0);
                     bool isDiagonal = (Math.Abs(letterDifference) == Math.Abs(numberDifference));
                     if (!isStraight && !isDiagonal)
-                        continue;
+                        { continue; }
 
                     int letterDirection = Math.Sign(letterDifference);
                     int numberDirection = Math.Sign(numberDifference);
@@ -131,10 +131,10 @@ namespace Chess
                 foreach (Player currentPlayer in CurrentPlayers)
                 {
                     if (this.player == currentPlayer)
-                        continue;
+                        { continue; }
                     foreach (Square square in MoveSquares)
                     {
-                        if (square == currentPlayer.King._OccupiedSquare)
+                        if (currentPlayer.King != null && square == currentPlayer.King._OccupiedSquare)
                         {
                             Check = true;
                             break;

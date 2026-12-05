@@ -57,7 +57,7 @@ namespace Chess
             string pieceName = "";
             string takes = "";
             if (capture)
-                takes = "x";
+                { takes = "x"; }
             switch (piece)
             {
                 case Bishop:
@@ -116,7 +116,7 @@ namespace Chess
             {
                 _Colour = colour;
                 if (_Colour == Colours.White)
-                    turn = true;
+                    { turn = true; }
             }
         }
 
@@ -149,7 +149,7 @@ namespace Chess
 
             static void SetUpBackRank(Square square, Colours colour)
             {
-                switch(square._Letter)
+                switch (square._Letter)
                 {
                     case 'A' or 'H':
                         square.OccupiedBy = new Rook(square, colour);
@@ -169,7 +169,7 @@ namespace Chess
                         foreach (Player player in CurrentPlayers)
                         {
                             if (player._Colour == king._Colour)
-                                player.King = king;
+                                { player.King = king; }
                         }
                         break;
                 }
@@ -178,13 +178,13 @@ namespace Chess
             foreach (Square square in Squares)
             {
                 if (square._Number == 1)
-                    SetUpBackRank(square, Colours.White);
+                    { SetUpBackRank(square, Colours.White); }
                 else if (square._Number == 2)
-                    square.OccupiedBy = new Pawn(square, Colours.White);
+                    { square.OccupiedBy = new Pawn(square, Colours.White); }
                 else if (square._Number == 7)
-                    square.OccupiedBy = new Pawn(square, Colours.Black);
+                    { square.OccupiedBy = new Pawn(square, Colours.Black); }
                 else if (square._Number == 8)
-                    SetUpBackRank(square, Colours.Black);
+                    { SetUpBackRank(square, Colours.Black); }
             }
 
             foreach (Piece piece in OnBoardPieces)
@@ -192,23 +192,23 @@ namespace Chess
                 var (moveableSquares, check) = piece.CheckMoveableSquares();
                 piece.MoveableSquares = moveableSquares;
                 foreach (Player player in CurrentPlayers)
+                {
                     if (player._Colour == piece._Colour)
-                        piece.King = player.King;
+                        { piece.King = player.King; }
+                }
             }
 
             MoveMade += (sender, e) =>
             {
                 foreach (Player player in CurrentPlayers)
-                {
-                    player.King.InCheck = false;
-                }
+                    { player.King.InCheck = false; }
                 foreach (Piece piece in OnBoardPieces)
                 {
                     var (moveableSquares, check) = piece.CheckMoveableSquares();
                     foreach (Player player in CurrentPlayers)
                     {
                         if (player._Colour == piece._Colour)
-                            continue;
+                            { continue; }
                         if (check)
                         {
                             player.King.InCheck = true;
@@ -222,7 +222,7 @@ namespace Chess
                     foreach (Piece piece in OnBoardPieces)
                     {
                         if (piece._Colour != player._Colour)
-                            continue;
+                            { continue; }
                         List<Square> RemoveSquares = new List<Square>();
                         foreach (Square square in piece.MoveableSquares)
                         {
@@ -237,23 +237,20 @@ namespace Chess
                             foreach (Piece otherPiece in OnBoardPieces)
                             {
                                 if (otherPiece._Colour == player._Colour)
-                                    continue;
+                                    { continue; }
                                 var (moveableSquares, check) = otherPiece.CheckMoveableSquares();
                                 if (check)
-                                    RemoveSquares.Add(square);
+                                    { RemoveSquares.Add(square); }
                             }
                             square.OccupiedBy = currentOccupied;
                             piece._OccupiedSquare = currentSquare;
                             currentSquare.OccupiedBy = piece;
                         }
                         foreach (Square square in RemoveSquares)
-                        {
-                            piece.MoveableSquares.Remove(square);
-                        }
+                            { piece.MoveableSquares.Remove(square); }
                     }
                 }
             };
-
             base.Initialize();
         }
 
@@ -289,9 +286,9 @@ namespace Chess
             foreach (Square square in Squares)
             {
                 if (!(new Rectangle(Convert.ToInt32(square._Position.X), Convert.ToInt32(square._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8).Contains(_CurrentMouseState.Position)))
-                    continue;
+                    { continue; }
                 if (!(_CurrentMouseState.LeftButton == ButtonState.Pressed && _PreviousMouseState.LeftButton == ButtonState.Released))
-                    continue;
+                { continue; }
 
                 if (_SelectedSquare == null || _SelectedSquare.OccupiedBy == null)
                 {
@@ -325,45 +322,23 @@ namespace Chess
             foreach (Piece piece in OnBoardPieces)
             {
                 Texture2D pieceAndColour = _whitePawn;
-                switch(piece)
+
+                pieceAndColour = piece switch
                 {
-                    case Pawn:
-                        if (piece._Colour == Colours.White)
-                            pieceAndColour = _whitePawn;
-                        else
-                            pieceAndColour = _blackPawn;
-                        break;
-                    case Bishop:
-                        if (piece._Colour == Colours.White)
-                            pieceAndColour = _whiteBishop;
-                        else
-                            pieceAndColour = _blackBishop;
-                        break;
-                    case Knight:
-                        if (piece._Colour == Colours.White)
-                            pieceAndColour = _whiteKnight;
-                        else
-                            pieceAndColour = _blackKnight;
-                        break;
-                    case Rook:
-                        if (piece._Colour == Colours.White)
-                            pieceAndColour = _whiteRook;
-                        else
-                            pieceAndColour = _blackRook;
-                        break;
-                    case Queen:
-                        if (piece._Colour == Colours.White)
-                            pieceAndColour = _whiteQueen;
-                        else
-                            pieceAndColour = _blackQueen;
-                        break;
-                    case King:
-                        if (piece._Colour == Colours.White)
-                            pieceAndColour = _whiteKing;
-                        else
-                            pieceAndColour = _blackKing;
-                        break;
-                }
+                    Pawn { _Colour: Colours.White } => _whitePawn,
+                    Pawn { _Colour: Colours.Black } => _blackPawn,
+                    Bishop { _Colour: Colours.White } => _whiteBishop,
+                    Bishop { _Colour: Colours.Black } => _blackBishop,
+                    Knight { _Colour: Colours.White } => _whiteKnight,
+                    Knight { _Colour: Colours.Black } => _blackKnight,
+                    Rook { _Colour: Colours.White } => _whiteRook,
+                    Rook { _Colour: Colours.Black } => _blackRook,
+                    Queen { _Colour: Colours.White } => _whiteQueen,
+                    Queen { _Colour: Colours.Black } => _blackQueen,
+                    King { _Colour: Colours.White } => _whiteKing,
+                    King { _Colour: Colours.Black } => _blackKing,
+                    _ => _whitePawn
+                };
 
                 _spriteBatch.Draw(
                     pieceAndColour,
