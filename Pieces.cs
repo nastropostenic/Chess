@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -100,33 +101,6 @@ namespace Chess
                 {
                     if (MoveConditions.Any(check => check(square, _OccupiedSquare)) && square.OccupiedBy?._Colour != _OccupiedSquare.OccupiedBy?._Colour)
                         MoveSquares.Add(square);
-                    if (this is King king)
-                    {
-                        foreach (Piece piece in OnBoardPieces)
-                        {
-                            if (piece._Colour == king._Colour)
-                                continue;
-                            foreach (Square capturableSquare in piece.MoveableSquares)
-                                CheckSquares.Add(capturableSquare);
-                        }
-                    }
-                }
-
-                foreach (Square square in CheckSquares)
-                    MoveSquares.Remove(square);
-
-                foreach (Player currentPlayer in CurrentPlayers)
-                {
-                    if (this.player == currentPlayer)
-                        continue;
-                    foreach (Square square in MoveSquares)
-                    {
-                        if (square == currentPlayer.King._OccupiedSquare)
-                        {
-                            Check = true;
-                            break;
-                        }
-                    }
                 }
 
                 // prevent from jumping over other pieces
@@ -152,6 +126,19 @@ namespace Chess
                         int targetNumber = occupiedSquare._Number + (numberDirection * i);
 
                         MoveSquares.RemoveAll(square => (int)square._Letter == targetLetter && square._Number == targetNumber);
+                    }
+                }
+                foreach (Player currentPlayer in CurrentPlayers)
+                {
+                    if (this.player == currentPlayer)
+                        continue;
+                    foreach (Square square in MoveSquares)
+                    {
+                        if (square == currentPlayer.King._OccupiedSquare)
+                        {
+                            Check = true;
+                            break;
+                        }  
                     }
                 }
                 return (MoveSquares, Check);

@@ -212,32 +212,44 @@ namespace Chess
                         if (check)
                         {
                             player.King.InCheck = true;
+                            break;
                         }
                     }
                     piece.MoveableSquares = moveableSquares;
                 }
                 foreach (Player player in CurrentPlayers)
                 {
-                    if (!player.King.InCheck)
-                        continue;
-
                     foreach (Piece piece in OnBoardPieces)
                     {
-                        if (piece._Colour == player._Colour)
+                        if (piece._Colour != player._Colour)
                             continue;
-                        Debug.WriteLine("x");
                         List<Square> RemoveSquares = new List<Square>();
-                        //foreach (Square square in piece.MoveableSquares)
-                        //{
-                        //    Piece currentOccupied = square.OccupiedBy;
-                        //    square.OccupiedBy = piece;
+                        foreach (Square square in piece.MoveableSquares)
+                        {
+                            Piece currentOccupied = square.OccupiedBy;
+                            Square currentSquare = piece._OccupiedSquare;
 
-                        //    var (moveableSquares, check) = piece.CheckMoveableSquares();
-                        //    if (check)
-                        //        RemoveSquares.Add(square);
-                        //}
-                        //foreach (Square square in RemoveSquares)
-                        //    piece.MoveableSquares.Remove(square);
+                            currentSquare.OccupiedBy = null;
+
+                            piece._OccupiedSquare = square;
+                            square.OccupiedBy = piece;
+
+                            foreach (Piece otherPiece in OnBoardPieces)
+                            {
+                                if (otherPiece._Colour == player._Colour)
+                                    continue;
+                                var (moveableSquares, check) = otherPiece.CheckMoveableSquares();
+                                if (check)
+                                    RemoveSquares.Add(square);
+                            }
+                            square.OccupiedBy = currentOccupied;
+                            piece._OccupiedSquare = currentSquare;
+                            currentSquare.OccupiedBy = piece;
+                        }
+                        foreach (Square square in RemoveSquares)
+                        {
+                            piece.MoveableSquares.Remove(square);
+                        }
                     }
                 }
             };
