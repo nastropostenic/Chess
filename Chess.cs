@@ -217,12 +217,8 @@ namespace Chess
                     }
                     piece.MoveableSquares = moveableSquares;
                 }
-                foreach (Player player in CurrentPlayers)
-                {
                     foreach (Piece piece in OnBoardPieces)
                     {
-                        if (piece._Colour != player._Colour)
-                            { continue; }
                         List<Square> RemoveSquares = new List<Square>();
                         foreach (Square square in piece.MoveableSquares)
                         {
@@ -236,7 +232,7 @@ namespace Chess
 
                             foreach (Piece otherPiece in OnBoardPieces)
                             {
-                                if (otherPiece._Colour == player._Colour)
+                                if (otherPiece._Colour == piece._Colour)
                                     { continue; }
                                 var (moveableSquares, check) = otherPiece.CheckMoveableSquares();
                                 if (check)
@@ -249,7 +245,6 @@ namespace Chess
                         foreach (Square square in RemoveSquares)
                             { piece.MoveableSquares.Remove(square); }
                     }
-                }
             };
             base.Initialize();
         }
@@ -288,7 +283,7 @@ namespace Chess
                 if (!(new Rectangle(Convert.ToInt32(square._Position.X), Convert.ToInt32(square._Position.Y), BackgroundWidth / 8, BackgroundHeight / 8).Contains(_CurrentMouseState.Position)))
                     { continue; }
                 if (!(_CurrentMouseState.LeftButton == ButtonState.Pressed && _PreviousMouseState.LeftButton == ButtonState.Released))
-                { continue; }
+                    { continue; }
 
                 if (_SelectedSquare == null || _SelectedSquare.OccupiedBy == null)
                 {
