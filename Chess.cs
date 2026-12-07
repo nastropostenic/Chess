@@ -112,6 +112,8 @@ namespace Chess
             public bool turn = false;
             public List<Piece> Pieces = new List<Piece>();
 
+            public Player Enemy => CurrentPlayers.FirstOrDefault(player => player != this);
+
             public Player(Colours colour)
             {
                 _Colour = colour;
@@ -230,10 +232,8 @@ namespace Chess
                             piece._OccupiedSquare = square;
                             square.OccupiedBy = piece;
 
-                            foreach (Piece otherPiece in OnBoardPieces)
+                            foreach (Piece otherPiece in piece.player.Enemy.Pieces)
                             {
-                                if (otherPiece._Colour == piece._Colour)
-                                    { continue; }
                                 var (moveableSquares, check) = otherPiece.CheckMoveableSquares();
                                 if (check)
                                     { RemoveSquares.Add(square); }

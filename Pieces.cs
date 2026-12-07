@@ -16,7 +16,6 @@ namespace Chess
             public Square _OccupiedSquare;
             public Colours _Colour;
             public Player player;
-
             public King King;
 
             public bool HasMoved = false;
@@ -62,6 +61,7 @@ namespace Chess
                 if (square.OccupiedBy != null)
                 {
                     OnBoardPieces.Remove(square.OccupiedBy);
+                    square.OccupiedBy.player.Pieces.Remove(square.OccupiedBy);
                     CapturedPieces.Add(square.OccupiedBy);
                     captured = true;
                 }
@@ -79,9 +79,7 @@ namespace Chess
                 OnMoveMade();
 
                 void OnMoveMade()
-                {
-                    MoveMade?.Invoke(this, EventArgs.Empty);
-                }
+                    { MoveMade?.Invoke(this, EventArgs.Empty); }
 
                 AddToMoveHistory(this, square, captured);
 
@@ -128,17 +126,12 @@ namespace Chess
                         MoveSquares.RemoveAll(square => (int)square._Letter == targetLetter && square._Number == targetNumber);
                     }
                 }
-                foreach (Player currentPlayer in CurrentPlayers)
+                foreach (Square square in MoveSquares)
                 {
-                    if (this.player == currentPlayer)
-                        { continue; }
-                    foreach (Square square in MoveSquares)
+                    if (player.Enemy.King != null && square == player.Enemy.King._OccupiedSquare)
                     {
-                        if (currentPlayer.King != null && square == currentPlayer.King._OccupiedSquare)
-                        {
-                            Check = true;
-                            break;
-                        }  
+                        Check = true;
+                        break;
                     }
                 }
                 return (MoveSquares, Check);
