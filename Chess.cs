@@ -290,12 +290,13 @@ namespace Chess
                     _SelectedSquare = square;
                     continue;
                 }
-                else if (square.OccupiedBy != null && square.OccupiedBy._Colour == _SelectedSquare.OccupiedBy._Colour) 
+                else if ((square.OccupiedBy != null && square.OccupiedBy._Colour == _SelectedSquare.OccupiedBy._Colour) && !(_SelectedSquare.OccupiedBy is King && square.OccupiedBy is Rook)) 
                 {
                     _SelectedSquare = square; 
                     continue; 
                 }
-                _SelectedSquare.OccupiedBy.Move(square);
+                if (_SelectedSquare.OccupiedBy.player.turn)
+                    { _SelectedSquare.OccupiedBy.Move(square); }
                 _SelectedSquare = null;
             }
 
