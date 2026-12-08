@@ -101,7 +101,7 @@ namespace Chess
             {
                 _Letter = letter;
                 _Number = number;
-                _Position = new Vector2(BackgroundWidth / 8 * ((int)_Letter - 65), BackgroundHeight - BackgroundHeight / 8 * _Number);
+                _Position = new Vector2(BackgroundWidth / 8 * ((int)_Letter - 97), BackgroundHeight - BackgroundHeight / 8 * _Number);
             }
         }
 
@@ -141,7 +141,7 @@ namespace Chess
             // set up squres n algebraic notation
             for (int i = 0; i < 64; i++)
             {
-                char letter = (char)(i / 8 + 65);
+                char letter = (char)(i / 8 + 97);
                 int number = i % 8 + 1;
                 Square notation = new Square(letter, number);
                 Squares.Add(notation);
@@ -153,19 +153,19 @@ namespace Chess
             {
                 switch (square._Letter)
                 {
-                    case 'A' or 'H':
+                    case 'a' or 'h':
                         square.OccupiedBy = new Rook(square, colour);
                         break;
-                    case 'B' or 'G':
+                    case 'b' or 'g':
                         square.OccupiedBy = new Knight(square, colour);
                         break;
-                    case 'C' or 'F':
+                    case 'c' or 'f':
                         square.OccupiedBy = new Bishop(square, colour);
                         break;
-                    case 'D':
+                    case 'd':
                         square.OccupiedBy = new Queen(square, colour);
                         break;
-                    case 'E':
+                    case 'e':
                         King king = new King(square, colour);
                         square.OccupiedBy = king;
                         foreach (Player player in CurrentPlayers)
@@ -219,32 +219,32 @@ namespace Chess
                     }
                     piece.MoveableSquares = moveableSquares;
                 }
-                    foreach (Piece piece in OnBoardPieces)
+                foreach (Piece piece in OnBoardPieces)
+                {
+                    List<Square> RemoveSquares = new List<Square>();
+                    foreach (Square square in piece.MoveableSquares)
                     {
-                        List<Square> RemoveSquares = new List<Square>();
-                        foreach (Square square in piece.MoveableSquares)
+                        Piece currentOccupied = square.OccupiedBy;
+                        Square currentSquare = piece._OccupiedSquare;
+
+                        currentSquare.OccupiedBy = null;
+
+                        piece._OccupiedSquare = square;
+                        square.OccupiedBy = piece;
+
+                        foreach (Piece otherPiece in piece.player.Enemy.Pieces)
                         {
-                            Piece currentOccupied = square.OccupiedBy;
-                            Square currentSquare = piece._OccupiedSquare;
-
-                            currentSquare.OccupiedBy = null;
-
-                            piece._OccupiedSquare = square;
-                            square.OccupiedBy = piece;
-
-                            foreach (Piece otherPiece in piece.player.Enemy.Pieces)
-                            {
-                                var (moveableSquares, check) = otherPiece.CheckMoveableSquares();
-                                if (check)
-                                    { RemoveSquares.Add(square); }
-                            }
-                            square.OccupiedBy = currentOccupied;
-                            piece._OccupiedSquare = currentSquare;
-                            currentSquare.OccupiedBy = piece;
+                            var (moveableSquares, check) = otherPiece.CheckMoveableSquares();
+                            if (check)
+                                { RemoveSquares.Add(square); }
                         }
-                        foreach (Square square in RemoveSquares)
-                            { piece.MoveableSquares.Remove(square); }
+                        square.OccupiedBy = currentOccupied;
+                        piece._OccupiedSquare = currentSquare;
+                        currentSquare.OccupiedBy = piece;
                     }
+                    foreach (Square square in RemoveSquares)
+                        { piece.MoveableSquares.Remove(square); }
+                }
             };
             base.Initialize();
         }
