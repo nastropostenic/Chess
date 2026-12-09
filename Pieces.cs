@@ -47,31 +47,25 @@ namespace Chess
             public void Move(Square square)
             {
                 bool canMove = false;
-                foreach (Square capturableSquare in MoveableSquares)
-                {
-                    if (capturableSquare.Equals(square))
-                        { canMove = true; }
-                }
+                foreach (Square capturableSquare in MoveableSquares.Where(capturableSquare => capturableSquare.Equals(square)))
+                    { canMove = true; }
 
                 if (!canMove)
                     { return; }
 
                 bool captured = false;
 
-                if (this is King king)
+                if (this is King king && Math.Abs(king._OccupiedSquare._Letter - square._Letter) > 1)
                 {
-                    if (Math.Abs(king._OccupiedSquare._Letter - square._Letter) > 1)
-                    { 
-                        if (square._Letter > king._OccupiedSquare._Letter)
-                        {
-                            square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'g');
-                            king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'));
-                        }
-                        else
-                        {
-                            square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'c');
-                            king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'));
-                        }
+                    if (square._Letter > king._OccupiedSquare._Letter)
+                    {
+                        square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'g');
+                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'));
+                    }
+                    else
+                    {
+                        square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'c');
+                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'));
                     }
                 }
 
