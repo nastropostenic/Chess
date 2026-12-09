@@ -13,6 +13,7 @@ using System.Runtime.InteropServices.Marshalling;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks.Sources;
 using static Chess.Pieces;
+using static Chess.PieceTypes;
 using static Chess.Chess;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
@@ -168,11 +169,8 @@ namespace Chess
                     case 'e':
                         King king = new King(square, colour);
                         square.OccupiedBy = king;
-                        foreach (Player player in CurrentPlayers)
-                        {
-                            if (player._Colour == king._Colour)
-                                { player.King = king; }
-                        }
+                        foreach (Player player in CurrentPlayers.Where(player => player._Colour == king._Colour))
+                            { player.King = king; }
                         break;
                 }
             }
@@ -193,11 +191,8 @@ namespace Chess
             {
                 var (moveableSquares, check) = piece.CheckMoveableSquares();
                 piece.MoveableSquares = moveableSquares;
-                foreach (Player player in CurrentPlayers)
-                {
-                    if (player._Colour == piece._Colour)
-                        { piece.King = player.King; }
-                }
+                foreach (Player player in CurrentPlayers.Where(player => player._Colour == piece._Colour))
+                    { piece.King = player.King; }
             }
 
             MoveMade += (sender, e) =>
@@ -207,15 +202,10 @@ namespace Chess
                 foreach (Piece piece in OnBoardPieces)
                 {
                     var (moveableSquares, check) = piece.CheckMoveableSquares();
-                    foreach (Player player in CurrentPlayers)
+                    foreach (Player player in CurrentPlayers.Where(player => check && player._Colour != piece._Colour))
                     {
-                        if (player._Colour == piece._Colour)
-                            { continue; }
-                        if (check)
-                        {
-                            player.King.InCheck = true;
-                            break;
-                        }
+                        player.King.InCheck = true;
+                        break;
                     }
                     piece.MoveableSquares = moveableSquares;
                 }
@@ -295,6 +285,7 @@ namespace Chess
                     _SelectedSquare = square; 
                     continue; 
                 }
+
                 if (_SelectedSquare.OccupiedBy.player.turn)
                     { _SelectedSquare.OccupiedBy.Move(square); }
                 _SelectedSquare = null;
