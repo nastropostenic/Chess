@@ -152,10 +152,7 @@ namespace Chess
                         bool isBlocked = false;
                         List<Square> castleSquares = new List<Square>();
                         int direction = Math.Sign((int)rook._OccupiedSquare._Letter - (int)king._OccupiedSquare._Letter);
-                        foreach (Square square in Squares.Where(square =>
-                            square._Number == king._OccupiedSquare._Number &&
-                            ((int)square._Letter - (int)king._OccupiedSquare._Letter) * direction > 0 &&
-                            ((int)square._Letter - (int)king._OccupiedSquare._Letter) * direction < 4))
+                        foreach (Square square in Squares.Where(square => square._Number == king._OccupiedSquare._Number && ((int)square._Letter - (int)king._OccupiedSquare._Letter) * direction > 0))
                         {
                             switch (square.OccupiedBy)
                             {
@@ -170,11 +167,9 @@ namespace Chess
                             castleSquares.Add(square);
                         }
                         if (isBlocked)
-                            continue;
+                            { continue; }
                         foreach (Square square in castleSquares)
-                        {
-                            MoveSquares.Add(square);
-                        }
+                            { MoveSquares.Add(square); }
                     }
                 }
 
