@@ -44,7 +44,7 @@ namespace Chess
                 }
             }
 
-            public void Move(Square square)
+            public void Move(Square square, bool swapTurn = true)
             {
                 bool canMove = false;
                 foreach (Square capturableSquare in MoveableSquares.Where(capturableSquare => capturableSquare.Equals(square)))
@@ -60,12 +60,12 @@ namespace Chess
                     if (square._Letter > king._OccupiedSquare._Letter)
                     {
                         square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'g');
-                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'));
+                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'), false);
                     }
                     else
                     {
                         square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'c');
-                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'));
+                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'), false);
                     }
                 }
 
@@ -94,8 +94,11 @@ namespace Chess
 
                 AddToMoveHistory(this, square, captured);
 
-                foreach (Player currentPlayer in CurrentPlayers)
-                    { currentPlayer.turn = !currentPlayer.turn; }
+                if (swapTurn)
+                {
+                    foreach (Player currentPlayer in CurrentPlayers)
+                        { currentPlayer.turn = !currentPlayer.turn; }
+                }
 
                 if (!this.HasMoved)
                     { this.HasMoved = true; }
@@ -147,8 +150,16 @@ namespace Chess
                         bool isBlocked = false;
                         List<Square> castleSquares = new List<Square>();
                         int direction = Math.Sign((int)rook._OccupiedSquare._Letter - (int)king._OccupiedSquare._Letter);
-                        foreach (Square square in Squares.Where(square => square._Number == king._OccupiedSquare._Number && ((int)square._Letter - (int)king._OccupiedSquare._Letter) * direction > 0))
+                        foreach (Square square in Squares.Where(square => square._Number == king._OccupiedSquare._Number && ((int)square._Letter - (int)king._OccupiedSquare._Letter) * direction >= 0))
                         {
+                            foreach (Piece piece in king.player.Enemy.Pieces.Where(piece => !(piece is King)))
+                            {
+                                var (moveableSquares, check) = piece.CheckMoveableSquares();
+                                if (moveableSquares.Contains(square) && square.OccupiedBy != rook)
+                                    { isBlocked = true; }
+                            }
+                            if (isBlocked)
+                                { break; }
                             switch (square.OccupiedBy)
                             {
                                 case Piece occupant when occupant == king:
@@ -157,7 +168,7 @@ namespace Chess
                                     break;
                                 case Piece occupant when occupant != null:
                                     isBlocked = true;
-                                    continue;
+                                    break;
                             }
                             castleSquares.Add(square);
                         }
