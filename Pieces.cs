@@ -46,6 +46,7 @@ namespace Chess
 
             public void Move(Square square, bool swapTurn = true)
             {
+                Square captureSquare = square;
                 bool canMove = false;
                 foreach (Square capturableSquare in MoveableSquares.Where(capturableSquare => capturableSquare.Equals(square)))
                     { canMove = true; }
@@ -53,9 +54,17 @@ namespace Chess
                 if (!canMove)
                     { return; }
 
-                bool captured = false;
+                foreach (Pawn anyPawn in OnBoardPieces.Where(piece => piece is Pawn anyPawn && anyPawn.JustAfterFirstMove))
+                    { anyPawn.JustAfterFirstMove = false; }
 
-                if (this is King king && Math.Abs(king._OccupiedSquare._Letter - square._Letter) > 1)
+                if (this is Pawn pawn)
+                { 
+                    if (!pawn.HasMoved)
+                        { pawn.JustAfterFirstMove = true; }
+                    if (square._Letter != pawn._OccupiedSquare._Letter && captureSquare.OccupiedBy == null)
+                        { captureSquare = Squares.FirstOrDefault(findCaptureSquare => captureSquare._Letter == findCaptureSquare._Letter && findCaptureSquare._Number == captureSquare._Number - (int)pawn._Colour); }
+                }
+                else if (this is King king && Math.Abs(king._OccupiedSquare._Letter - square._Letter) > 1)
                 {
                     if (square._Letter > king._OccupiedSquare._Letter)
                     {
@@ -69,11 +78,12 @@ namespace Chess
                     }
                 }
 
-                if (square.OccupiedBy != null)
+                bool captured = false;
+                if (captureSquare.OccupiedBy != null)
                 {
-                    OnBoardPieces.Remove(square.OccupiedBy);
-                    square.OccupiedBy.player.Pieces.Remove(square.OccupiedBy);
-                    CapturedPieces.Add(square.OccupiedBy);
+                    OnBoardPieces.Remove(captureSquare.OccupiedBy);
+                    captureSquare.OccupiedBy.player.Pieces.Remove(square.OccupiedBy);
+                    CapturedPieces.Add(captureSquare.OccupiedBy);
                     captured = true;
                 }
 
@@ -138,6 +148,19 @@ namespace Chess
                         int targetNumber = occupiedSquare._Number + (numberDirection * i);
 
                         MoveSquares.RemoveAll(square => (int)square._Letter == targetLetter && square._Number == targetNumber);
+                    }
+                }
+
+                if (this is Pawn pawn)
+                {
+                    foreach (Pawn enemyPawn in OnBoardPieces.Where(enemyPawn => enemyPawn is Pawn && enemyPawn._Colour != pawn._Colour))
+                    {
+                        if (enemyPawn._OccupiedSquare._Number != pawn._OccupiedSquare._Number 
+                            || Math.Abs(enemyPawn._OccupiedSquare._Letter - pawn._OccupiedSquare._Letter) != 1
+                            || !enemyPawn.JustAfterFirstMove)
+                                { continue; }
+
+                        MoveSquares.Add(Squares.FirstOrDefault(square => square._Letter == enemyPawn._OccupiedSquare._Letter && square._Number == enemyPawn._OccupiedSquare._Number + (int)pawn._Colour));
                     }
                 }
 
