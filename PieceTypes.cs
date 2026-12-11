@@ -13,7 +13,7 @@ namespace Chess
         public class Pawn : Piece
         {
             public int Value = 1;
-            public bool JustAfterFirstMove = false;
+            public bool JustAfterTwoSpaces = false;
 
             public override Func<Square, Square, bool>[] MoveConditions =>
             [

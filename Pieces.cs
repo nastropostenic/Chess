@@ -54,13 +54,13 @@ namespace Chess
                 if (!canMove)
                     { return; }
 
-                foreach (Pawn anyPawn in OnBoardPieces.Where(piece => piece is Pawn anyPawn && anyPawn.JustAfterFirstMove))
-                    { anyPawn.JustAfterFirstMove = false; }
+                foreach (Pawn anyPawn in OnBoardPieces.Where(piece => piece is Pawn anyPawn && anyPawn.JustAfterTwoSpaces))
+                    { anyPawn.JustAfterTwoSpaces = false; }
 
                 if (this is Pawn pawn)
                 { 
-                    if (!pawn.HasMoved)
-                        { pawn.JustAfterFirstMove = true; }
+                    if (!pawn.HasMoved && (square._Number == 4 || square._Number == 5))
+                        { pawn.JustAfterTwoSpaces = true; }
                     if (square._Letter != pawn._OccupiedSquare._Letter && captureSquare.OccupiedBy == null)
                         { captureSquare = Squares.FirstOrDefault(findCaptureSquare => captureSquare._Letter == findCaptureSquare._Letter && findCaptureSquare._Number == captureSquare._Number - (int)pawn._Colour); }
                 }
@@ -157,7 +157,7 @@ namespace Chess
                     {
                         if (enemyPawn._OccupiedSquare._Number != pawn._OccupiedSquare._Number 
                             || Math.Abs(enemyPawn._OccupiedSquare._Letter - pawn._OccupiedSquare._Letter) != 1
-                            || !enemyPawn.JustAfterFirstMove)
+                            || !enemyPawn.JustAfterTwoSpaces)
                                 { continue; }
 
                         MoveSquares.Add(Squares.FirstOrDefault(square => square._Letter == enemyPawn._OccupiedSquare._Letter && square._Number == enemyPawn._OccupiedSquare._Number + (int)pawn._Colour));
