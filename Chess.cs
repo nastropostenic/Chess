@@ -55,28 +55,16 @@ namespace Chess
 
         public static void AddToMoveHistory(Piece piece, Square square, bool capture = false)
         {
-            string pieceName = "";
-            string takes = "";
-            if (capture)
-                { takes = "x"; }
-            switch (piece)
+            string takes = (capture) ? "x" : "";
+            string pieceName = piece switch
             {
-                case Bishop:
-                    pieceName = "B";
-                    break;
-                case Knight:
-                    pieceName = "N";
-                    break;
-                case Rook:
-                    pieceName = "R";
-                    break;
-                case Queen:
-                    pieceName = "Q";
-                    break;
-                case King:
-                    pieceName = "K";
-                    break;
-            }
+                Bishop => "B",
+                Knight => "N",
+                Rook => "R",
+                Queen => "Q",
+                King => "K",
+                _ => ""
+            };
             MoveHistory.Add($"{piece._Colour} {pieceName}{takes}{square._Letter}{square._Number}");
             Debug.WriteLine($"{piece._Colour} {pieceName}{takes}{square._Letter}{square._Number}");
         }
