@@ -155,10 +155,7 @@ namespace Chess
                         square.OccupiedBy = new Queen(square, colour);
                         break;
                     case 'e':
-                        King king = new King(square, colour);
-                        square.OccupiedBy = king;
-                        foreach (Player player in CurrentPlayers.Where(player => player._Colour == king._Colour))
-                            { player.King = king; }
+                        square.OccupiedBy = new King(square, colour);
                         break;
                 }
             }

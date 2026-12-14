@@ -31,16 +31,12 @@ namespace Chess
                 OnBoardPieces.Add(this);
                 _OccupiedSquare = occupiedSquare;
                 _Colour = colour;
-
-                if (colour == Colours.White)
+                foreach (Player player in CurrentPlayers.Where(player => player._Colour == this._Colour))
                 {
-                    White.Pieces.Add(this);
-                    player = White;
-                }
-                else
-                {
-                    Black.Pieces.Add(this);
-                    player = Black;
+                    this.player = player;
+                    player.Pieces.Add(this);
+                    if (this is King king)
+                        { player.King = king; }
                 }
             }
 
