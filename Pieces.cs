@@ -65,12 +65,12 @@ namespace Chess
                     if (square._Letter > king._OccupiedSquare._Letter)
                     {
                         square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'g');
-                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'), false);
+                        king.player.Pieces.FirstOrDefault(rook => rook is Rook && rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'), false);
                     }
                     else
                     {
                         square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'c');
-                        king.player.Pieces.FirstOrDefault(rook => rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'), false);
+                        king.player.Pieces.FirstOrDefault(rook => rook is Rook && rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'), false);
                     }
                 }
 
