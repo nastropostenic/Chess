@@ -62,7 +62,7 @@ namespace Chess
                    var (kingLetter, oldRookLetter, rookLetter) = (square._Letter > king._OccupiedSquare._Letter) ? ('g', 'f', 'd') : ('c', 'a', 'd');
 
                    square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == kingLetter);
-                   king.player.Pieces.FirstOrDefault(rook => rook is Rook && rook._OccupiedSquare._Letter == oldRookLetter).Move(
+                   king.player.Pieces.FirstOrDefault(rook => rook is Rook && !rook.HasMoved && rook._OccupiedSquare._Letter == oldRookLetter).Move(
                        Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == rookLetter), false);
                 }
 
