@@ -42,13 +42,10 @@ namespace Chess
 
             public void Move(Square square, bool swapTurn = true)
             {
-                Square captureSquare = square;
-                bool canMove = false;
-                foreach (Square capturableSquare in MoveableSquares.Where(capturableSquare => capturableSquare.Equals(square)))
-                    { canMove = true; }
-
-                if (!canMove)
+                if (!MoveableSquares.Contains(square))
                     { return; }
+
+                Square captureSquare = square;
 
                 foreach (Pawn anyPawn in OnBoardPieces.Where(piece => piece is Pawn anyPawn && anyPawn.JustAfterTwoSpaces))
                     { anyPawn.JustAfterTwoSpaces = false; }
@@ -62,16 +59,11 @@ namespace Chess
                 }
                 else if (this is King king && Math.Abs(king._OccupiedSquare._Letter - square._Letter) > 1)
                 {
-                    if (square._Letter > king._OccupiedSquare._Letter)
-                    {
-                        square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'g');
-                        king.player.Pieces.FirstOrDefault(rook => rook is Rook && rook._OccupiedSquare._Letter == 'h').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'f'), false);
-                    }
-                    else
-                    {
-                        square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'c');
-                        king.player.Pieces.FirstOrDefault(rook => rook is Rook && rook._OccupiedSquare._Letter == 'a').Move(Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == 'd'), false);
-                    }
+                   var (kingLetter, oldRookLetter, rookLetter) = (square._Letter > king._OccupiedSquare._Letter) ? ('g', 'f', 'd') : ('c', 'a', 'd');
+
+                   square = Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == kingLetter);
+                   king.player.Pieces.FirstOrDefault(rook => rook is Rook && rook._OccupiedSquare._Letter == oldRookLetter).Move(
+                       Squares.FirstOrDefault(sqr => sqr._Number == king._OccupiedSquare._Number && sqr._Letter == rookLetter), false);
                 }
 
                 bool captured = false;
