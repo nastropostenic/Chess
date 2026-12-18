@@ -98,8 +98,7 @@ namespace Chess
                         { currentPlayer.turn = !currentPlayer.turn; }
                 }
 
-                if (!this.HasMoved)
-                    { this.HasMoved = true; }
+                this.HasMoved = true;
             }
 
             public (List<Square> MoveSquares, bool Check) CheckMoveableSquares()
