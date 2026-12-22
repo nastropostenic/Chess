@@ -260,12 +260,8 @@ namespace Chess
                 if (!(_CurrentMouseState.LeftButton == ButtonState.Pressed && _PreviousMouseState.LeftButton == ButtonState.Released))
                     { continue; }
 
-                if (_SelectedSquare == null || _SelectedSquare.OccupiedBy == null)
-                {
-                    _SelectedSquare = square;
-                    continue;
-                }
-                else if ((square.OccupiedBy != null && square.OccupiedBy._Colour == _SelectedSquare.OccupiedBy._Colour) && !(_SelectedSquare.OccupiedBy is King && square.OccupiedBy is Rook)) 
+                if (_SelectedSquare == null || _SelectedSquare.OccupiedBy == null
+                    || (square.OccupiedBy != null && square.OccupiedBy._Colour == _SelectedSquare.OccupiedBy._Colour) && !(_SelectedSquare.OccupiedBy is King && square.OccupiedBy is Rook))
                 {
                     _SelectedSquare = square; 
                     continue; 
